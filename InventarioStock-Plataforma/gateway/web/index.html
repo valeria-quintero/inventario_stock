@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>InventarioStock</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Acceso -->
+  <main id="vista-login" class="login hidden">
+    <form id="form-login" class="card login-card" autocomplete="on">
+      <h1>InventarioStock</h1>
+      <p class="muted">Inicia sesión para continuar</p>
+      <label>Usuario<input id="login-usuario" name="usuario" required autocomplete="username"></label>
+      <label>Contraseña<input id="login-password" name="password" type="password" required autocomplete="current-password"></label>
+      <button class="btn primary" type="submit">Iniciar sesión</button>
+      <p id="login-error" class="error"></p>
+    </form>
+  </main>
+
+  <!-- Aplicación -->
+  <div id="vista-app" class="app hidden">
+    <header class="topbar">
+      <button id="btn-menu" class="icon-btn" aria-label="Menú">☰</button>
+      <strong class="brand">InventarioStock</strong>
+      <span class="spacer"></span>
+      <span id="estado-ws" class="ws off" title="Sin conexión en tiempo real">●</span>
+      <span id="usuario-info" class="muted-light"></span>
+      <button id="btn-salir" class="btn small light">Salir</button>
+    </header>
+    <div class="layout">
+      <nav id="sidebar" class="sidebar">
+        <a href="#dashboard" data-ruta="dashboard" data-admin>Dashboard</a>
+        <a href="#productos" data-ruta="productos">Productos</a>
+        <a href="#ventas" data-ruta="ventas">Ventas</a>
+        <a href="#historial" data-ruta="historial" data-admin>Historial</a>
+      </nav>
+      <section id="contenido" class="contenido"></section>
+    </div>
+  </div>
+
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <h2 id="modal-titulo"></h2>
+      <div id="modal-cuerpo"></div>
+      <div id="modal-acciones" class="acciones"></div>
+    </div>
+  </div>
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="qrcode.js"></script>
+  <script src="qrcode_utf8.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

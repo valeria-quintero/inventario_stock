@@ -1,0 +1,19 @@
+# HTTPS local con certificado autofirmado (RNF-04).
+#   ./scripts/generar-certificado.sh            (una vez)
+#   docker compose -f docker-compose.yml -f deploy/docker-compose.https.yml up --build
+# Web: https://localhost:8443  (el navegador avisara que el certificado es autofirmado: es normal)
+# La app Android sigue usando http://IP:8080 en red local (los certificados autofirmados no los confia el telefono).
+services:
+  auth-service:
+    environment:
+      COOKIE_SECURE: "true"
+      CORS_ORIGENES: https://localhost:8443,http://localhost:8080
+  inventario-service:
+    environment:
+      CORS_ORIGENES: https://localhost:8443,http://localhost:8080
+  gateway:
+    ports:
+      - "8443:443"
+    volumes:
+      - ./gateway/nginx-https.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./deploy/certs:/etc/nginx/certs:ro

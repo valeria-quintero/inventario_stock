@@ -1,0 +1,12 @@
+{
+  "name": "inventariostock-pruebas-front",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Pruebas automatizadas del cliente web (sesiones, navegacion, responsividad)",
+  "scripts": {
+    "test": "node --test --test-reporter=spec"
+  },
+  "devDependencies": {
+    "jsdom": "^24.1.0"
+  }
+}

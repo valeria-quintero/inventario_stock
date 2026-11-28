@@ -1,0 +1,13 @@
+# Visor de la base de datos (Adminer). SOLO accesible desde este equipo: 127.0.0.1:8081.
+# No pasa por nginx ni por Funnel, asi que no queda publicado en Internet.
+#   scripts\adminer.ps1          (encender)      scripts\adminer.ps1 -Apagar
+services:
+  adminer:
+    image: adminer:4
+    restart: "no"
+    environment:
+      ADMINER_DEFAULT_SERVER: postgres
+    ports:
+      - "127.0.0.1:8081:8080"
+    depends_on:
+      - postgres

@@ -1,0 +1,38 @@
+# Publicacion en Internet con Tailscale Funnel (la demostracion universitaria).
+#
+#   docker compose -f docker-compose.yml -f docker-compose.funnel.yml up --build -d
+#   tailscale funnel --bg 8080
+#
+# (scripts/iniciar-funnel.ps1 hace todo esto: crea .env con secretos aleatorios y detecta tu dominio.)
+#
+# Diferencias con el modo local:
+#  - El gateway escucha SOLO en 127.0.0.1:8080: Tailscale Funnel (que corre en tu equipo) es lo unico que
+#    lo alcanza desde fuera, con HTTPS y certificado administrado por Tailscale. No queda abierto en tu LAN.
+#  - Sin valores por omision: si falta un secreto en .env, Compose se detiene con un mensaje.
+#  - Cookies de sesion siempre Secure.
+services:
+  postgres:
+    environment:
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Falta DB_PASSWORD en .env}
+
+  auth-service:
+    environment:
+      DB_PASSWORD: ${DB_PASSWORD:?Falta DB_PASSWORD en .env}
+      JWT_SECRET: ${JWT_SECRET:?Falta JWT_SECRET en .env}
+      INTERNAL_KEY: ${INTERNAL_KEY:?Falta INTERNAL_KEY en .env}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Falta ADMIN_PASSWORD en .env}
+      VENDEDOR_PASSWORD: ${VENDEDOR_PASSWORD:?Falta VENDEDOR_PASSWORD en .env}
+      COOKIE_SECURE: "true"
+      CORS_ORIGENES: ${PUBLIC_URL:?Falta PUBLIC_URL en .env (https://tu-equipo.tu-red.ts.net)}
+
+  inventario-service:
+    environment:
+      DB_PASSWORD: ${DB_PASSWORD:?Falta DB_PASSWORD en .env}
+      JWT_SECRET: ${JWT_SECRET:?Falta JWT_SECRET en .env}
+      INTERNAL_KEY: ${INTERNAL_KEY:?Falta INTERNAL_KEY en .env}
+      CORS_ORIGENES: ${PUBLIC_URL:?Falta PUBLIC_URL en .env (https://tu-equipo.tu-red.ts.net)}
+
+  gateway:
+    # !override sustituye (no suma) la lista de puertos del archivo base.
+    ports: !override
+      - "127.0.0.1:8080:80"

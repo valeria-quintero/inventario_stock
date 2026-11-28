@@ -1,0 +1,30 @@
+# Despliegue en nube (VM con Docker) con HTTPS automatico.
+#   export DOMINIO=inventario.midominio.com
+#   docker compose -f docker-compose.yml -f deploy/docker-compose.nube.yml up --build -d
+# Despues cierra el puerto 8080 en el firewall del proveedor: solo deben quedar abiertos 80 y 443 (y 22 para SSH).
+# En la app Android escribe  https://inventario.midominio.com  en "Configurar servidor".
+services:
+  auth-service:
+    environment:
+      COOKIE_SECURE: "true"
+      CORS_ORIGENES: https://${DOMINIO:?define DOMINIO}
+  inventario-service:
+    environment:
+      CORS_ORIGENES: https://${DOMINIO:?define DOMINIO}
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      DOMINIO: ${DOMINIO:?define DOMINIO, p. ej. inventario.midominio.com}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    depends_on:
+      - gateway
+
+volumes:
+  caddy_data:

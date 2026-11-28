@@ -1,0 +1,23 @@
+server:
+  port: 8082
+  # Detras de nginx / Tailscale Funnel: respeta X-Forwarded-Proto y X-Forwarded-Host.
+  forward-headers-strategy: framework
+spring:
+  application:
+    name: inventario-service
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/inventario_db}
+    username: ${DB_USER:inventario}
+    password: ${DB_PASSWORD:inventario}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+app:
+  jwt:
+    secret: ${JWT_SECRET:cambia-este-secreto-de-al-menos-32-caracteres!!}
+  # Clave compartida con auth-service para las rutas /internal (no publicadas en nginx).
+  internal-key: ${INTERNAL_KEY:}
+  auth-url: ${AUTH_URL:http://auth-service:8081}
+  cors:
+    origenes: ${CORS_ORIGENES:http://localhost:8080,http://127.0.0.1:8080,https://localhost:8443}

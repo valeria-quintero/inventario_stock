@@ -1,0 +1,69 @@
+# Ejecucion LOCAL de desarrollo (http://localhost:8080). Los valores por omision son solo para tu equipo.
+# Para publicar en Internet con Tailscale Funnel usa ademas docker-compose.funnel.yml
+# (ver docs/DESPLIEGUE-TAILSCALE-FUNNEL.md): ahi los secretos son obligatorios.
+#
+# Solo el gateway (nginx) publica un puerto. PostgreSQL, auth-service (8081) e inventario-service (8082)
+# viven unicamente en la red interna de Docker.
+x-servicio: &servicio
+  restart: unless-stopped
+  depends_on:
+    postgres:
+      condition: service_healthy
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: inventario
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-inventario_pass}
+      POSTGRES_DB: postgres
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/schema:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U inventario -d inventario_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  auth-service:
+    <<: *servicio
+    build: ./auth-service
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/auth_db
+      DB_USER: inventario
+      DB_PASSWORD: ${DB_PASSWORD:-inventario_pass}
+      JWT_SECRET: ${JWT_SECRET:-cambia-este-secreto-por-uno-largo-y-aleatorio-123456}
+      INTERNAL_KEY: ${INTERNAL_KEY:-clave-interna-solo-para-desarrollo-local}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin1234}
+      VENDEDOR_PASSWORD: ${VENDEDOR_PASSWORD:-vendedor1234}
+      ACCESS_MINUTOS: ${ACCESS_MINUTOS:-15}
+      REFRESH_DIAS: ${REFRESH_DIAS:-7}
+      # En local por http://IP-de-la-LAN el navegador no acepta cookies Secure; con Funnel/HTTPS se fuerza a true.
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      CORS_ORIGENES: ${PUBLIC_URL:-http://localhost:8080},http://localhost:8080,http://127.0.0.1:8080
+
+  inventario-service:
+    <<: *servicio
+    build: ./inventario-service
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/inventario_db
+      DB_USER: inventario
+      DB_PASSWORD: ${DB_PASSWORD:-inventario_pass}
+      JWT_SECRET: ${JWT_SECRET:-cambia-este-secreto-por-uno-largo-y-aleatorio-123456}
+      INTERNAL_KEY: ${INTERNAL_KEY:-clave-interna-solo-para-desarrollo-local}
+      CORS_ORIGENES: ${PUBLIC_URL:-http://localhost:8080},http://localhost:8080,http://127.0.0.1:8080
+
+  # API Gateway (nginx) + cliente web. Unico puerto publicado.
+  gateway:
+    build: ./gateway
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    depends_on:
+      - auth-service
+      - inventario-service
+
+volumes:
+  pgdata:

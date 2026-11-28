@@ -1,0 +1,5 @@
+# HTTPS real con certificado gratuito de Let's Encrypt (Caddy lo obtiene y renueva solo).
+# Requiere: un dominio apuntando a la IP publica del servidor y los puertos 80 y 443 abiertos.
+{$DOMINIO} {
+    reverse_proxy gateway:80
+}

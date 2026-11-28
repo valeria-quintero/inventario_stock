@@ -1,0 +1,32 @@
+server:
+  port: 8081
+  # Detras de nginx / Tailscale Funnel: respeta X-Forwarded-Proto y X-Forwarded-Host.
+  forward-headers-strategy: framework
+spring:
+  application:
+    name: auth-service
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/auth_db}
+    username: ${DB_USER:inventario}
+    password: ${DB_PASSWORD:inventario}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+app:
+  jwt:
+    secret: ${JWT_SECRET:cambia-este-secreto-de-al-menos-32-caracteres!!}
+    # Access token corto; la sesion se mantiene con el refresh token.
+    minutos: ${ACCESS_MINUTOS:15}
+  sesion:
+    refresh-dias: ${REFRESH_DIAS:7}
+    # true en produccion (HTTPS). En desarrollo local con http://IP puede ponerse en false.
+    cookie-secure: ${COOKIE_SECURE:true}
+  # Clave compartida entre servicios para las rutas /internal (no publicadas en nginx).
+  internal-key: ${INTERNAL_KEY:}
+  inventario-url: ${INVENTARIO_URL:http://inventario-service:8082}
+  cors:
+    origenes: ${CORS_ORIGENES:http://localhost:8080,http://127.0.0.1:8080,https://localhost:8443}
+  seed:
+    admin-password: ${ADMIN_PASSWORD:admin1234}
+    vendedor-password: ${VENDEDOR_PASSWORD:vendedor1234}
