@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.example.inventariostock">
+
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
+
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.INTERNET"/>
+
+    <application
+        android:allowBackup="false"
+        android:usesCleartextTraffic="false"
+        android:label="Inventario"
+        android:name=".InventarioApp"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.MaterialComponents.DayNight.NoActionBar">
+
+        <activity android:name=".ui.ScannerActivity"/>
+        <activity android:name=".ui.ResultadoQRActivity"/>
+
+        <activity android:name=".ui.VentasActivity"/>
+        <activity android:name=".ui.InventarioActivity"/>
+        <activity android:name=".ui.MenuActivity"/>
+        <activity android:name=".ui.AgregarProductoActivity"/>
+        <activity android:name=".ui.DashboardActivity"/>
+        <activity android:name=".ui.HistorialActivity"/>
+
+        <activity
+            android:name=".ui.MainActivity"
+            android:exported="true">
+
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+
+        </activity>
+    </application>
+
+</manifest>

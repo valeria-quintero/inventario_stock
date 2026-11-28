@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!--
+        Solo en DEBUG se permite http:// (emulador en 10.0.2.2 o telefono en la misma Wi-Fi).
+        La version release (AndroidManifest principal) bloquea todo el trafico sin cifrar.
+    -->
+    <application
+        android:usesCleartextTraffic="true"
+        tools:replace="android:usesCleartextTraffic" />
+
+</manifest>
